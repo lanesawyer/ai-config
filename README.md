@@ -14,6 +14,7 @@ cd ai-config && ./setup
 The setup script is **idempotent** — safe to run again after pulling updates. It:
 - Makes skill scripts executable
 - Symlinks each skill in `skills/<category>/` **flat** into `~/.agents/skills/` and `~/.claude/skills/` — the category folders are for organizing the repo, not the install
+- Installs [external skills](#external-skills) with `gh skill install` into the same two folders, plus the CLI extensions they drive — skipped if already installed
 - Symlinks `zed/tasks.json` to `~/.config/zed/tasks.json`
 - Symlinks `AGENTS.md` to `~/.config/zed/AGENTS.md` and `~/.claude/CLAUDE.md`
 
@@ -57,7 +58,7 @@ Reusable agent skills in `skills/<category>/<name>/SKILL.md`, available as slash
 | Skill | Description |
 |---|---|
 | `ship` | Full ship workflow: validate branch, stage, commit, push, open a GitHub PR, and transition the Jira ticket |
-| `stacked-prs` | Split a large change into a stack of dependent PRs with `gh stack`: plan layers, submit, rebase mid-stack, merge bottom-up |
+| `stacked-prs` | My conventions layered on the official [`gh-stack`](#external-skills) skill: `lane/` branch names, layer-plan approval, conventional commits, PR template bodies, Jira transition |
 | `review-pr` | Review a GitHub PR from a link or number, using the linked Jira ticket and PR body for context |
 | `address-pr-comments` | Fix open review threads in code and produce a checklist summary |
 | `read-pr` | Resolve a GitHub PR (link, number, or current branch) and fetch its details, diff, and review threads (building block) |
@@ -140,7 +141,9 @@ graph TD
     ship --> jira-transition
     ship --> stacked-prs
 
+    stacked-prs --> gh-stack
     stacked-prs --> conventional-commit
+    stacked-prs --> github-pr
     stacked-prs --> jira-transition
     stacked-prs -. suggests .-> address-pr-comments
 
@@ -149,6 +152,10 @@ graph TD
 
     address-pr-comments --> read-pr
     address-pr-comments -. suggests .-> ship
+
+    subgraph external["External (gh skill install)"]
+        gh-stack
+    end
 ```
 
 The `website/` family is its own self-contained tree, driven by `create-website`:
@@ -203,6 +210,14 @@ graph LR
         add-skill
     end
 ```
+
+### External skills
+
+Skills maintained upstream are installed by `setup` with `gh skill install` instead of being copied into this repo. Refresh them with `gh skill update`.
+
+| Skill | Source | Description |
+|---|---|---|
+| `gh-stack` | [github/gh-stack](https://github.com/github/gh-stack/tree/main/skills/gh-stack) | Mechanics of stacked branches and PRs with the `gh stack` CLI extension (also installed by `setup`). `stacked-prs` builds on it |
 
 ### Project-local skills
 
