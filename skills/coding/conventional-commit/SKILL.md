@@ -6,7 +6,7 @@ argument-hint: 'Optional: Jira ticket (e.g. DT-1234) for the Refs footer'
 
 # Conventional Commit
 
-Produce an approved commit message and hand it back to the caller. **This skill does not run `git commit` or `git push`** — the caller owns that, because the commit mechanism differs by workflow (plain `git commit` for `ship`, `gh stack add -Am` for `stacked-prs`).
+Produce an approved commit message and hand it back to the caller. **This skill does not run `git commit` or `git push`** — the caller owns that, because the commit mechanism differs by workflow (e.g. `ship` commits on a single branch, `stacked-prs` commits per stack layer).
 
 ## Step 1: Craft the commit message
 
